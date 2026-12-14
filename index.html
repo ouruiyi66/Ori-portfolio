@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Ori portfolio</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111113;color:#f9f7f4;font:16px/1.55 "Helvetica Neue",Arial,"PingFang SC",sans-serif;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(22px,4vw,56px) 6vw}
+header,footer,.bar,button{display:flex;align-items:center;justify-content:space-between}header b{font-size:24px;letter-spacing:-.055em}header i{font-style:normal;color:#ff83c9;margin-right:8px;font-size:32px;vertical-align:-2px}
+small,footer{font:12px/1.6 ui-monospace,monospace;color:#bcbac1}
+main{align-self:center;justify-self:center;width:min(100%,520px);padding:6vh 0}
+h1{font-size:clamp(43px,8vw,84px);letter-spacing:-.065em;margin:0 0 .48em;line-height:.99}
+label{display:flex;gap:12px;align-items:baseline}
+.bar{border-bottom:1px solid #8c8992;margin-top:10px;gap:12px;padding:4px 0 10px}
+input,button{font:inherit;color:inherit;border:0;border-radius:0}
+input{background:transparent;min-width:0;flex:1;padding:12px 2px;font-size:19px}
+input:focus{outline:none}.bar:focus-within{border-color:#ff83c9}
+button{cursor:pointer;background:#ff83c9;color:#161216;gap:14px;font-weight:600;padding:13px 17px}
+button:hover{background:#ffabda}button:disabled{opacity:.65}
+p{margin:12px 0;height:3em;color:#ffacd9;font-size:14px}
+footer{border-top:1px solid #414044;padding-top:16px;gap:14px;flex-wrap:wrap}
+</style></head>
+<body>
+<header><b><i>✳</i>ORI</b><small>PORTFOLIO ’26</small></header>
+<main><h1>Ori portfolio</h1><form><label for="password">访问密码 <small>Access password</small></label><div class="bar"><input id="password" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false"><button>进入 <span>↗</span></button></div><p role="status" aria-live="polite"></p></form></main>
+<footer><span>仅供面试浏览 · 请勿截图、录屏或传播</span><span>PRIVATE REVIEW ONLY</span></footer>
+<script>
+(()=>{
+const form=document.querySelector('form'),field=document.querySelector('input'),btn=document.querySelector('button'),msg=document.querySelector('[role=status]')
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const manifest={"demo0":"e343f1d6d5ff399efc.bin","demo1":"de745c08469b7bde8f.bin","demo2":"9ea1fe45e9ee77f36b.bin","demo3":"3433b867c78a82ea8b.bin","demo4":"2528ed6bc37dc1526c.bin","main":"6d37ce1ce40c4ac44f.bin"}
+const salt=bytes('YNLVqo7ZjZ0kQ/XUyQVjxw==')
+const decrypt=async(key,data)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12)))
+form.onsubmit=async ev=>{
+ ev.preventDefault()
+ if(btn.disabled)return
+ btn.disabled=true
+ let stage=0
+ try{
+ msg.textContent='正在验证 · Verifying…'
+ const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(field.value.trim()),'PBKDF2',false,['deriveKey'])
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},raw,{name:'AES-GCM',length:256},false,['decrypt'])
+ stage=1; await decrypt(key,bytes('JSfrnxNTWMoFhEwzGH2eeb1y46gZVZA5clSwQ4Skrw=='));stage=2
+ const unpack=async id=>{
+  const res=await fetch(manifest[id])
+  if(!res.ok)throw Error('Network error')
+  const gz=await decrypt(key,new Uint8Array(await res.arrayBuffer()))
+  return new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ }
+ msg.textContent='正在加载作品集 · Opening portfolio…'
+ const html=await unpack('main')
+ field.value=''
+ document.open()
+ window.oriPrototype=n=>unpack('demo'+n)
+ document.write(html);document.close()
+ }catch(err){
+ msg.textContent=stage===1?'密码不正确，请重试 · Incorrect password':stage===2?'加载失败，请刷新重试 · Reload and try again':'请使用新版浏览器 · Please update your browser'
+ field.select()
+ btn.disabled=false
+ }
+}
+})()
+</script></body></html>
