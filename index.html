@@ -26,7 +26,7 @@ footer{border-top:1px solid #414044;padding-top:16px;gap:14px;flex-wrap:wrap}
 (()=>{
 const form=document.querySelector('form'),field=document.querySelector('input'),btn=document.querySelector('button'),msg=document.querySelector('[role=status]')
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
-const manifest={"demo0":"1d58a8f6830c8f633a.bin","demo1":"f94dd3756abee1cfe5.bin","demo2":"3f9bdf021da4e899cf.bin","demo3":"5f1bab72b006419654.bin","demo4":"98dc411206416ee7fa.bin","main":"c0210133bd3a8aff66.bin"}
+const manifest={"demo0":"1d58a8f6830c8f633a.bin","demo1":"f94dd3756abee1cfe5.bin","demo2":"3f9bdf021da4e899cf.bin","demo3":"5f1bab72b006419654.bin","demo4":"98dc411206416ee7fa.bin","main":"6f1de8ad60fd2fdd2c.bin"}
 const salt=bytes('KWalRipzvhUxrukG84jp0A==')
 const decrypt=async(key,data)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12)))
 form.onsubmit=async ev=>{
