@@ -26,8 +26,8 @@ footer{border-top:1px solid #414044;padding-top:16px;gap:14px;flex-wrap:wrap}
 (()=>{
 const form=document.querySelector('form'),field=document.querySelector('input'),btn=document.querySelector('button'),msg=document.querySelector('[role=status]')
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
-const manifest={"demo0":"e343f1d6d5ff399efc.bin","demo1":"de745c08469b7bde8f.bin","demo2":"9ea1fe45e9ee77f36b.bin","demo3":"3433b867c78a82ea8b.bin","demo4":"2528ed6bc37dc1526c.bin","main":"6d37ce1ce40c4ac44f.bin"}
-const salt=bytes('YNLVqo7ZjZ0kQ/XUyQVjxw==')
+const manifest={"demo0":"1d58a8f6830c8f633a.bin","demo1":"f94dd3756abee1cfe5.bin","demo2":"3f9bdf021da4e899cf.bin","demo3":"5f1bab72b006419654.bin","demo4":"98dc411206416ee7fa.bin","main":"8df5641a22d134ebfc.bin"}
+const salt=bytes('KWalRipzvhUxrukG84jp0A==')
 const decrypt=async(key,data)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12)))
 form.onsubmit=async ev=>{
  ev.preventDefault()
@@ -38,7 +38,7 @@ form.onsubmit=async ev=>{
  msg.textContent='正在验证 · Verifying…'
  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(field.value.trim()),'PBKDF2',false,['deriveKey'])
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},raw,{name:'AES-GCM',length:256},false,['decrypt'])
- stage=1; await decrypt(key,bytes('JSfrnxNTWMoFhEwzGH2eeb1y46gZVZA5clSwQ4Skrw=='));stage=2
+ stage=1; await decrypt(key,bytes('wLiUxi1TZhfzuPiBHQ3hwH5tzgAV3j7OgcWXWuBC0Q=='));stage=2
  const unpack=async id=>{
   const res=await fetch(manifest[id])
   if(!res.ok)throw Error('Network error')
