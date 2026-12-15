@@ -15,47 +15,123 @@ input{background:transparent;min-width:0;flex:1;padding:12px 2px;font-size:19px}
 input:focus{outline:none}.bar:focus-within{border-color:#ff83c9}
 button{cursor:pointer;background:#ff83c9;color:#161216;gap:14px;font-weight:600;padding:13px 17px}
 button:hover{background:#ffabda}button:disabled{opacity:.65}
-p{margin:12px 0;height:3em;color:#ffacd9;font-size:14px}
+progress{width:100%;height:4px;accent-color:#ff83c9}
+p{margin:12px 0;min-height:3em;color:#ffacd9;font-size:14px}
 footer{border-top:1px solid #414044;padding-top:16px;gap:14px;flex-wrap:wrap}
 </style></head>
 <body>
 <header><b><i>✳</i>ORI</b><small>PORTFOLIO ’26</small></header>
-<main><h1>Ori portfolio</h1><form><label for="password">访问密码 <small>Access password</small></label><div class="bar"><input id="password" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false"><button>进入 <span>↗</span></button></div><p role="status" aria-live="polite"></p></form></main>
+<main><h1>Ori portfolio</h1><form><label for="password">访问密码 <small>Access password</small></label><div class="bar"><input id="password" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false"><button>进入 <span>↗</span></button></div><p role="status" aria-live="polite"></p><progress hidden aria-label="作品集下载进度 · Portfolio download progress"></progress></form></main>
 <footer><span>仅供面试浏览 · 请勿截图、录屏或传播</span><span>PRIVATE REVIEW ONLY</span></footer>
 <script>
-(()=>{
-const form=document.querySelector('form'),field=document.querySelector('input'),btn=document.querySelector('button'),msg=document.querySelector('[role=status]')
-const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
-const manifest={"demo0":"1d58a8f6830c8f633a.bin","demo1":"f94dd3756abee1cfe5.bin","demo2":"3f9bdf021da4e899cf.bin","demo3":"5f1bab72b006419654.bin","demo4":"98dc411206416ee7fa.bin","main":"73560d2100e781a2e3.bin"}
-const salt=bytes('KWalRipzvhUxrukG84jp0A==')
-const decrypt=async(key,data)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12)))
-form.onsubmit=async ev=>{
- ev.preventDefault()
- if(btn.disabled)return
- btn.disabled=true
- let stage=0
- try{
- msg.textContent='正在验证 · Verifying…'
- const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(field.value.trim()),'PBKDF2',false,['deriveKey'])
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},raw,{name:'AES-GCM',length:256},false,['decrypt'])
- stage=1; await decrypt(key,bytes('wLiUxi1TZhfzuPiBHQ3hwH5tzgAV3j7OgcWXWuBC0Q=='));stage=2
- const unpack=async id=>{
-  const res=await fetch(manifest[id])
-  if(!res.ok)throw Error('Network error')
-  const gz=await decrypt(key,new Uint8Array(await res.arrayBuffer()))
-  return new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
- }
- msg.textContent='正在加载作品集 · Opening portfolio…'
- const html=await unpack('main')
- field.value=''
- document.open()
- window.oriPrototype=n=>unpack('demo'+n)
- document.write(html);document.close()
- }catch(err){
- msg.textContent=stage===1?'密码不正确，请重试 · Incorrect password':stage===2?'加载失败，请刷新重试 · Reload and try again':'请使用新版浏览器 · Please update your browser'
- field.select()
- btn.disabled=false
- }
-}
-})()
+(() => {
+  const form = document.querySelector('form');
+  const field = document.querySelector('#password');
+  const button = form.querySelector('button');
+  const message = form.querySelector('[role=status]');
+  const progressBar = form.querySelector('progress');
+  const bytes = base64 => Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+  const manifest = {"demo0":"1d58a8f6830c8f633a.bin","demo1":"f94dd3756abee1cfe5.bin","demo2":"3f9bdf021da4e899cf.bin","demo3":"5f1bab72b006419654.bin","demo4":"98dc411206416ee7fa.bin","font":["87c9b17ca7f94a6586.bin","font/ttf"],"resume":["93fffa0f4b57f61264.bin","application/pdf"],"image0":["f6cc6d65b530c0ef61.bin","image/jpeg"],"image1":["a8b71d1b928406b5ca.bin","image/jpeg"],"image2":["a7bebe2b48ac1c0b30.bin","image/webp"],"image3":["c30086e413f949ba88.bin","image/webp"],"image4":["db9ad8f95c10cca6c6.bin","image/webp"],"image5":["76131147776421e76f.bin","image/webp"],"image6":["8b97c5017fae02c5d6.bin","image/webp"],"image7":["fe56999518c366418d.bin","image/png"],"image8":["6f40a6257ad10cbdc5.bin","image/png"],"image9":["9474b40e90f5a8807e.bin","image/png"],"image10":["4177293bcfb7739eb2.bin","image/png"],"image11":["11e4b630be5d02f06f.bin","image/png"],"image12":["238822d19848035cbe.bin","image/png"],"image13":["999b1d29fd7e4446c9.bin","image/png"],"image14":["d4c0bac9d5c9502512.bin","image/webp"],"image15":["6c77126febb92b5519.bin","image/webp"],"image16":["89c5a165f832c93052.bin","image/webp"],"image17":["fde35a2d97b34042cb.bin","image/webp"],"image18":["2e70f937b6330c1438.bin","image/png"],"image19":["cf1fe22c9374e64586.bin","image/png"],"image20":["e49cda57035df3fc75.bin","image/png"],"image21":["2814cd8cf1a3c7f7a4.bin","image/png"],"image22":["a611b21257275f2764.bin","image/png"],"image23":["ac2c6615b21479f2fb.bin","image/png"],"image24":["27214b0030fe865f9b.bin","image/png"],"image25":["98224ec091548de5f2.bin","image/png"],"image26":["41d353d6579d26efa1.bin","image/png"],"image27":["641401ef833b0e4019.bin","image/png"],"image28":["9e6ef09634f066595a.bin","image/webp"],"image29":["1cda4f6573f4e3a5a6.bin","image/webp"],"image30":["870ef84717402b43bd.bin","image/webp"],"image31":["371a7c5a0ab5afecf5.bin","image/jpeg"],"image32":["8d3087cf3ffedeb976.bin","image/jpeg"],"image33":["78c912e0138de8f897.bin","image/webp"],"main":"ac5f9760434426e354.bin"};
+  const salt = bytes('KWalRipzvhUxrukG84jp0A==');
+  const verifier = bytes('wLiUxi1TZhfzuPiBHQ3hwH5tzgAV3j7OgcWXWuBC0Q==');
+  const fetchAsset = async (file, onProgress) => {
+    const controller = new AbortController();
+    let idleTimer;
+    const reset = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => controller.abort(), 12000);
+    };
+    reset();
+    try {
+      const response = await fetch(file, { signal: controller.signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const length = +(response.headers.get('Content-Length') || 0);
+      const stream = response.body.getReader();
+      const chunks = [];
+      let received = 0;
+      for (;;) {
+        const { value, done } = await stream.read();
+        if (done) break;
+        reset();
+        chunks.push(value);
+        received += value.length;
+        onProgress?.(received, length);
+      }
+      return new Uint8Array(await new Blob(chunks).arrayBuffer());
+    } finally {
+      clearTimeout(idleTimer);
+    }
+  };
+
+  const decrypt = (key, data) => crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12)
+  );
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    let stage = 'verifying';
+    try {
+      message.textContent = '正在验证 · Verifying…';
+      const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(field.value.trim()), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, raw,
+        { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+      );
+      stage = 'password';
+      await decrypt(key, verifier);
+      stage = 'download';
+      const unpack = async (id, onProgress) => {
+        const file = manifest[id];
+        const encrypted = await fetchAsset(Array.isArray(file) ? file[0] : file, onProgress);
+        return decrypt(key, encrypted);
+      };
+      const unpackHtml = async (id, onProgress) => {
+        const data = await unpack(id, onProgress);
+        const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).text();
+      };
+      const media = new Map();
+      const openMedia = id => {
+        if (!media.has(id)) {
+          media.set(id, unpack(id).then(data =>
+            URL.createObjectURL(new Blob([data], { type: manifest[id][1] }))
+          ).catch(err => {
+            media.delete(id);
+            throw err;
+          }));
+        }
+        return media.get(id);
+      };
+
+      message.textContent = '正在加载作品集 · Opening portfolio…';
+      progressBar.hidden = false;
+      progressBar.removeAttribute('value');
+      const html = await unpackHtml('main', (received, total) => {
+        if (total && received <= total) {
+          progressBar.max = total;
+          progressBar.value = received;
+        }
+      });
+      field.value = '';
+      document.open();
+      window.oriPrototype = n => unpackHtml('demo' + n);
+      window.oriMedia = openMedia;
+      document.write(html);
+      document.close();
+    } catch {
+      progressBar.hidden = true;
+      message.textContent = {
+        password: '密码不正确，请重试 · Incorrect password',
+        download: '加载中断，请点击进入重试 · Loading interrupted. Try again.',
+        verifying: '请用新版浏览器打开 · Please open in a current browser.'
+      }[stage];
+      button.disabled = false;
+      if (stage === 'password') field.select();
+    }
+  };
+})();
+
+
 </script></body></html>
